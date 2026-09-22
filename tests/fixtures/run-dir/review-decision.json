@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "status": "completed",
+  "category": "fix-merge",
+  "confidence": "high",
+  "repo": "test-owner/test-repo",
+  "pr_number": 9999,
+  "author_login": "fake-contributor",
+  "models": {
+    "qwen": {"status": "completed"},
+    "claude": {"status": "completed", "model": "claude-opus-4-7[1m]"},
+    "codex": {"status": "completed", "model": "gpt-5.5"},
+    "synthesis": {"model": "claude-opus-4-7[1m]"}
+  },
+  "ensemble_state": "full",
+  "has_fix_plan": true,
+  "pr_state": {
+    "mergeable": "MERGEABLE",
+    "is_draft": false,
+    "ci_status": "passing"
+  },
+  "depends_on": [],
+  "repo_policy": {
+    "labels_enabled": false,
+    "queue_label": "",
+    "reviewing_label": "",
+    "blocked_on_rebase_label": "",
+    "merge_queued_label": "",
+    "ready_to_merge_label": "",
+    "auto_merge_enabled": true,
+    "merge_method": "squash",
+    "human_merge_stopgap": false,
+    "repo": "test-owner/test-repo"
+  }
+}

@@ -1,0 +1,32 @@
+# Alarm when a published fix-merge/cherry-pick review's promised fixup goes
+# stale with no pushed commit (gm-qgc5yg, follow-up to gm-dfvz4j).
+#
+# gm-dfvz4j's fix_pending() gate stops publish-review.sh from claiming
+# ready-to-merge within a single run when the fix-executor never recorded a
+# pushed commit -- but that gate is purely reactive. If nothing ever re-
+# publishes with the fix applied, the PR can sit indefinitely with its
+# promised commit never delivered and nobody notices (gastownhall/gascity
+# #5010 sat 11 days this way; #5341, #5614, #3181 are three more live
+# instances). publish-review.sh now leaves a durable fixup-pending.json
+# marker per PR whenever this happens; this order is the periodic sweep that
+# watches those markers and alarms once one crosses the 48h staleness
+# threshold with still no applied fix and the PR still open upstream.
+#
+# 24h interval gives two checks per 48h threshold window without being any
+# more eager than this pack's other sweeps (obe-hold-sweep, stale-pr-triage).
+#
+# SILENT ON PURPOSE except for the alarm itself. No mail on an ordinary run --
+# a marker clearing (fix landed, or the PR closed/merged/superseded upstream)
+# or still being fresh is not reported; the script's own stderr line is the
+# audit trail. One mail per stale episode (episode = a specific (PR, head)
+# pair), never repeated for the same episode, but a fresh episode (a new head
+# once the old marker cleared) will independently alarm again if it too goes
+# stale -- no separate re-arm logic needed. The one other exception, built
+# into the script and not this order, is a throttled mayor mail when EVERY gh
+# lookup in a run fails (reads as GitHub being unreachable, not routine).
+[order]
+description = "Alarm mayor once when a fix-merge/cherry-pick review's promised fixup has sat unpushed past 48h with the PR still open (gm-qgc5yg)"
+trigger = "cooldown"
+interval = "24h"
+exec = "python3 $PACK_DIR/scripts/fixup-stale-alarm.py"
+timeout = "20m"

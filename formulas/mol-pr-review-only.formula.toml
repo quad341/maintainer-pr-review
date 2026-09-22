@@ -1,0 +1,114 @@
+description = """
+Single-PR maintainer review workflow in the vibe-maintainer style. Intake
+ensemble + Opus synthesis, then category-specific action (auto-merge,
+fix-merge, cherry-pick, request-changes, close-superseded). Honors per-repo
+policy for labels and merge.
+
+## Variables
+
+| Variable | Source | Description |
+|----------|--------|-------------|
+| pr | caller | PR number or full PR URL (required) |
+| repo | caller | Optional `owner/repo` override; defaults to `gastownhall/gascity` |
+| codex_model | caller | Codex reviewer model; default `gpt-5.6-sol` |
+| claude_model | caller | Claude reviewer + synthesis model; default `claude-opus-5[1m]` |
+"""
+formula = "mol-pr-review-only"
+version = 2
+
+[vars]
+[vars.pr]
+description = "PR number or full PR URL"
+required = true
+
+[vars.repo]
+description = "Optional owner/repo override; defaults to gastownhall/gascity"
+default = "gastownhall/gascity"
+
+[vars.codex_model]
+description = "Codex reviewer model to use"
+default = "gpt-5.6-sol"
+
+[vars.claude_model]
+description = "Claude reviewer / synthesis model"
+default = "claude-opus-5[1m]"
+
+[[steps]]
+id = "intake-fetch"
+title = "Normalize PR target and fetch raw context"
+description = """
+Resolve `{{pr}}` (number or URL) and `{{repo}}` into owner, repo, PR number,
+and canonical URL. Fetch PR metadata, changed files, existing reviews,
+existing comments, and the diff. Load the per-repo policy. Apply the
+`reviewing_label` only if the repo uses the status/* scheme.
+
+Exit criteria:
+- PR target normalized
+- artifact directory created under .gc/maintainer-pr-review/<owner>-<repo>/pr-<number>/runs/<ts>/
+- raw context files written
+- repo policy resolved
+"""
+
+[[steps]]
+id = "intake-ensemble"
+title = "Run 3-reviewer intake in parallel"
+needs = ["intake-fetch"]
+description = """
+Run three independent intake reviews against the same context:
+- Qwen
+- Claude (`{{claude_model}}`)
+- Codex (`{{codex_model}}`)
+
+Each produces a 5-class category + reasoning + fix plan (if applicable) +
+contributor draft, structured according to scripts/intake-prompt.txt.
+
+Any single reviewer may fail. If all three fail, the run errors out.
+"""
+
+[[steps]]
+id = "synthesis"
+title = "Synthesize a final decision and the contributor message"
+needs = ["intake-ensemble"]
+description = """
+Opus 5 reads the three intake outputs + the PR context and produces the
+FINAL decision plus the actual contributor-facing draft. Output follows
+scripts/synthesis-prompt.txt's exact section layout. This replaces the
+previous awk-stitching with a single model-level judgment.
+
+Exit criteria:
+- review-decision.json (5-class category, confidence, has_fix_plan)
+- review-summary.md
+- contributor-draft.md
+- gh-review-body.md
+- fix-plan.md (empty unless fix-merge or cherry-pick)
+"""
+
+[[steps]]
+id = "action"
+title = "Take the action implied by the category"
+needs = ["synthesis"]
+description = """
+Dispatch based on category:
+
+- auto-merge: publish (approve + merge per policy).
+- fix-merge or cherry-pick: run fix executor (Opus on a checkout); verify
+  with Qwen + Codex; publish on clean/concern, or escalate to deep-review on
+  block.
+- request-changes: publish (appreciative, specific).
+- close-superseded: publish (comment + close; requires --superseded-by).
+
+One-way escalation: deep-review may propose another fix-merge plan; at most
+one more fix-executor attempt before falling back to request-changes. Never
+loops.
+"""
+
+[[steps]]
+id = "publish"
+title = "Apply the decision back to GitHub per the repo policy"
+needs = ["action"]
+description = """
+Use the per-repo policy to decide labels and merge behavior. For repos
+without the status/* label scheme, skip label ops silently. For repos
+without merge perms (stopgap), approve + add `status/ready-to-merge` and
+stop short of merge.
+"""

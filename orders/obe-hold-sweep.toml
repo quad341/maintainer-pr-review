@@ -1,0 +1,26 @@
+# Auto-close mpr hold-triage beads whose PR already resolved upstream (gm-n5tp9p piece 2).
+#
+# Operator, 2026-09-01: measured the human-hold backlog at 114 PRs, 49 already
+# MERGED and 5 CLOSED upstream -- the queue never acknowledges resolution, so
+# a dead hold's mail buries a live one in the same inbox. 93 mails for
+# already-resolved PRs were hand-cleared the same morning; this order is that
+# hand-clearing, automated and recurring, so it never has to happen by hand
+# again.
+#
+# 24h because a hold going stale is not urgent to notice on a shorter cycle --
+# the PR itself already resolved, nothing is waiting on this order specifically.
+# Runs against the city bd store directly (see the script's own module
+# docstring for why this is NOT a rig-walk like triager's sibling sweep).
+#
+# SILENT ON PURPOSE. No mail on an ordinary run, closed or not (gm-cu1ig8: "I
+# want the triager to raise nothing to you ... when something goes wrong I
+# guess") -- the script's own stderr line is the audit trail. The one
+# exception, built into the script and not this order, is a throttled mayor
+# mail when EVERY gh lookup in a run fails (reads as GitHub being unreachable,
+# not routine).
+[order]
+description = "Close mpr hold-triage beads (and their legacy pre-metadata equivalents) whose PR is already MERGED or CLOSED upstream; silent on an ordinary run (gm-n5tp9p)"
+trigger = "cooldown"
+interval = "24h"
+exec = "python3 $PACK_DIR/scripts/obe-hold-sweep.py"
+timeout = "20m"

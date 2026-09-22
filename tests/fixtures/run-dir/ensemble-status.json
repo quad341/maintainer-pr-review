@@ -1,0 +1,7 @@
+{
+  "qwen": "completed",
+  "claude": "completed",
+  "codex": "completed",
+  "completed_count": 3,
+  "ensemble_state": "full"
+}

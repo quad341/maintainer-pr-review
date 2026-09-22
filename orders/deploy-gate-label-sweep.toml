@@ -1,0 +1,34 @@
+# Clear blocked-on-deploy-gate off PRs that already resolved upstream (gm-wtpeh1).
+#
+# The label is applied/removed only inside publish-review.sh's own
+# per-disposition arms, which only run when mpr itself processes a review
+# for that exact PR. A PR resolved any other way -- a direct manual merge, a
+# close without merging -- keeps the label forever; nothing else ever
+# revisits it. Confirmed live on gastownhall/gascity#6220: merged
+# 2026-09-10 by a direct non-bot merge, still labeled days later.
+#
+# Same bug shape obe-hold-sweep.py already fixed for mpr's own bd-side hold
+# beads (gm-n5tp9p piece 2); this is that fix ported to the GitHub-label
+# side. Repos are discovered from repo-policy.py's own
+# deploy_gate_enforcement_enabled flag (today: only gastownhall/gascity),
+# not from the review queue's repo list -- see the script's own module
+# docstring for why those are different scopes.
+#
+# 24h because a stale label going unnoticed is not urgent on a shorter
+# cycle -- the PR itself already resolved, nothing is waiting on this order
+# specifically. Never touches a PR that is still OPEN upstream; that is a
+# live merge-gate decision (deploy_gate_clearance()'s job), not a cleanup
+# sweep's.
+#
+# SILENT ON PURPOSE. No mail on an ordinary run, cleared or not (gm-cu1ig8:
+# "I want the triager to raise nothing to you ... when something goes wrong
+# I guess") -- the script's own stderr line is the audit trail. The one
+# exception, built into the script and not this order, is a throttled mayor
+# mail when EVERY gh lookup in a run fails (reads as GitHub being
+# unreachable, not routine).
+[order]
+description = "Remove blocked-on-deploy-gate from PRs that are already MERGED or CLOSED upstream; silent on an ordinary run (gm-wtpeh1)"
+trigger = "cooldown"
+interval = "24h"
+exec = "python3 $PACK_DIR/scripts/deploy-gate-label-sweep.py"
+timeout = "20m"

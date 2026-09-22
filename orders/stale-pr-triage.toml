@@ -1,0 +1,27 @@
+# Cheap triage for the old PR tail (gm-fkovj part 2, wired by gm-onfe5).
+#
+# The operator asked for this job on 2026-07-28: "the correct fix is not
+# pagination but to add a separate job to cheaper triage and confirm old prs
+# knowing they might not be valid at all." The script was written and tested
+# the same week — and then nothing ever invoked it. It had never run once when
+# this order was added on 2026-07-30.
+#
+# Deliberately SEPARATE from maintainer-pr-review-queue.toml. The review queue
+# spends a full ensemble per PR; this spends ZERO MODEL CALLS and only reads
+# metadata the queue already fetches. Keeping them apart is the whole point:
+# the cheap pass decides which PRs are worth an expensive one, and the old tail
+# must never be fed to the sweep (it sorts by PR number ascending, so ~195
+# mostly-CONFLICTING PRs would go before current work).
+#
+# 24h because the input moves slowly — a PR only enters this set at 45 days
+# old. The wrapper mails the mayor only when the actionable set CHANGES, so a
+# quiet day costs one gh query and sends nothing.
+#
+# READ-ONLY. Neither this order nor the script it runs touches a contributor
+# PR: no labels, no comments, no closes. It reports, and a human decides.
+[order]
+description = "Cheap zero-model triage of the stale PR tail; mails the mayor only when the set of PRs awaiting a human response changes (gm-onfe5)"
+trigger = "cooldown"
+interval = "24h"
+exec = "python3 $PACK_DIR/scripts/stale-triage-report.py"
+timeout = "20m"

@@ -1,0 +1,119 @@
+# maintainer-pr-review — city-local single-PR maintainer review workflow.
+#
+# Pack scope: vibe-maintainer review + maintainer-applied fixes + (per-repo
+# policy) merge. The "merge-never" framing from the original design was
+# retired 2026-05-11 when maintainer merge perms landed; the pack now follows
+# through on a "we'll merge when it's green" promise via the CI gate in
+# commands/run-pr.sh and the silencer in commands/publish-review.sh
+# (bead gm-t2v1ab).
+#
+# Design constraints:
+# - Qwen is always part of the review ensemble.
+# - Codex defaults to gpt-5.6-sol for now.
+# - Output must stay in review framing, not generic agent prose.
+# - Decision taxonomy: auto-merge / fix-merge / cherry-pick / request-changes
+#   / close-superseded.
+# - Merge mechanics live in commands/publish-review.sh and honor the per-repo
+#   merge_method in scripts/repo-policy.py — never hardcode here.
+# - A maintainer-applied fix NEVER commits a nested git repo (gm-g218c). Both
+#   orchestrator commit paths in commands/run-pr.sh stage with `git add -A`,
+#   which records a nested repo as a mode-160000 gitlink with no .gitmodules —
+#   an object no clone can resolve — and both then commit under the
+#   CONTRIBUTOR's identity and force-push to their public PR branch. The
+#   executor runs with --dangerously-skip-permissions, so anything it clones to
+#   reproduce a bug is a live trigger. mpr_unstage_nested_repos() drops such
+#   entries and FAILS CLOSED (no commit) if one cannot be dropped. Guarded by
+#   tests/test-nested-repo-guard.sh. Same defect class as gm-42bev; see
+#   packs/actual/tests/test-witness-salvage-gitlink.sh for the sibling case.
+# - A PR is never locked out FOREVER by a dead run (gm-uapvs). flock(2) belongs
+#   to the open file description, so every child of run-pr inherits the per-PR
+#   lock; when run-pr is OOM-killed, a surviving child holds the PR hostage with
+#   nothing bounding how long. Two halves, and they are not interchangeable:
+#   any spawn that is NOT work on this PR — above all the recursive run-pr for a
+#   stack parent — must go through mpr_run_without_lock_fds; everything else is
+#   reclaimed by mpr_reap_run_lock_orphans once the acquirer is dead and the
+#   lock is older than MPR_RUN_LOCK_ORPHAN_MAX_AGE_S (default 5400s = 2x the
+#   queue order's timeout). The reaper NEVER kills a live run-pr and NEVER
+#   removes an anchor file — deleting one lets the next run flock a fresh inode,
+#   which is the double-run race the lock exists to prevent (gascity#1149).
+#   Guarded by tests/test-run-lock-orphan-reap.sh.
+
+[pack]
+name = "maintainer-pr-review"
+schema = 2
+
+[[commands]]
+name = "review-pr"
+description = "Prepare structured maintainer-review artifacts for a single PR without merging or publishing a verdict"
+script = "commands/review-pr.sh"
+
+[[commands]]
+name = "publish-review"
+description = "Apply an approved, request_changes, or superseded decision from a prepared review run back to GitHub without merging"
+script = "commands/publish-review.sh"
+
+[[commands]]
+name = "run-pr"
+description = "Run the full maintainer PR workflow: review, maintainer branch fixups when needed, and publish the resulting decision back to GitHub. --use-verdict <qwen|claude|codex> instead acts on ONE reviewer's ALREADY-RECORDED verdict + fix plan, skipping intake and synthesis entirely — for a split the ensemble escalated and a human has decided (gm-vg294). Operator/mayor only; the autonomous queue may not pin, and a pin is refused if the PR head moved since that verdict was recorded. See docs/pinned-verdict.md."
+script = "commands/run-pr.sh"
+
+[[commands]]
+name = "pre-pr-check"
+description = "DEPRECATED — moved to the beads-contributor pack (gm-gul6d2). Forwards to `gc beads-contributor pre-pr-check`. Outbound contributor quality is not a maintainer-review concern; update callers to the new command."
+script = "commands/pre-pr-check.sh"
+
+[[commands]]
+name = "stack-review"
+description = "Stack-aware synthesis pass (gm-b2hf31 phase 2). Given any PR in a stack, ensures every member has fresh intake, runs ONE synthesis call against the full stack diff, and caches the stack-wide + per-PR sub-verdicts under .gc/state/maintainer-pr-review/stacks/ for phase 3 to consume."
+script = "commands/stack-review.sh"
+
+[[commands]]
+name = "stack-publish"
+description = "Bottom-up stack merge walker (gm-b2hf31 phases 3a + 3c). Reads the stack-review cache and invokes publish-review per member, landing what it can; a held member holds its own subtree but not its siblings. Handles linear AND branching (tree) stacks. Gated behind GC_MPR_STACK_PUBLISH_ENABLED=1 for live runs; --dry-run bypasses. See docs/stack-publish.md."
+script = "commands/stack-publish.sh"
+
+[[commands]]
+name = "clear-hold"
+description = "Operator/mayor: clear an mpr human-hold / arch-significance hold on one of OUR OWN PRs (gm-nua2l, gm-5d2m3) and COMPLETE the blessed merge. Removes the per-PR merge-block + hold-notice (+ arch-hold) markers; for an auto-merge verdict on a current, mergeable head it re-enables native auto-merge so GitHub lands it on green (gm-0yv9h) — using the EXISTING verdict, never a fresh review. fix-merge verdicts are NOT merged (fixups first). Also releases the PR's order-queue bookkeeping entry so a blessed, unchanged head is re-picked on the queue's next tick, unless this run itself just merged or armed auto-merge (gm-nbtvc). Usage: clear-hold --repo owner/repo --pr <number-or-url>. See docs/human-hold-merge-block.md."
+script = "commands/clear-hold.sh"
+
+[[commands]]
+name = "extract-supersede"
+description = "Executor half of detect-and-escalate: extract a human-selected clean SUBSET of files from a source PR (taken from its head) into a fresh PR on a target repo (with cross-repo path-map + contributor attribution), then close the source PR as superseded. All git push / gh create/comment/close mutations are guarded behind --dry-run, which renders the plan + PR body + close comment + a machine-readable artifact and exits 0. See docs/detect-and-escalate.md."
+script = "commands/extract-supersede.sh"
+
+[[commands]]
+name = "cherry-pick-pr"
+description = "Operator/mayor: land a PR whose head fork we CANNOT push to (GitHub denies maintainer write access to organization-owned forks, whatever maintainerCanModify reports). Replays the contributor's work as one contributor-authored commit on a maintainer-owned branch in the UPSTREAM repo, optionally adds a maintainer fix as a separate commit under OUR identity, and merges with a MERGE COMMIT — never a squash, which would re-attribute their whole PR to us (probe-verified 2026-07-27). Their PR is closed with an explanation only after ours has actually landed. Explicit human command, never an ensemble verdict: taking custody of someone's work is deliberate. Ask the contributor first (gm-hc2gv); try the cheaper routes in docs/cherry-pick-route.md before this one. --dry-run previews; live runs need GC_MPR_CHERRY_PICK_ENABLED=1."
+script = "commands/cherry-pick-pr.sh"
+
+[[commands]]
+name = "dep-version-check"
+description = "Enforce the operator's 'released versions only' standing rule (gm-mkijn, 2026-08-04): flag Go dependencies pinned to a PSEUDO-VERSION (an untagged upstream commit), which a public module exports to every downstream consumer. Default scope is what the diff ADDS vs the base ref — hermetic, needs neither network nor `go`, so it is safe in a pre-push hook. --all audits the whole go.mod; --check-releases adds one proxy call per finding to separate a real violation from a module that has NEVER tagged a release (google/shlex), which is exempt rather than broken. `// indirect` requirements are never reported: the module graph writes those and no bump of ours can fix them. Exit 0 clear / 1 blocked. See docs/released-versions-only.md."
+script = "commands/dep-version-check.sh"
+
+[[commands]]
+name = "dead-letters"
+description = "See, and un-stick, the PRs the review queue has permanently given up on (gm-cyzfs3). After MPR_QUEUE_MAX_FAIL_ATTEMPTS (default 5) failures on the same head, order-review-queue.py marks a PR `dead_lettered` and BOTH first_due_pr and rederive_due skip it forever — the only documented escape was 'its head SHA changes', i.e. a contributor pushing for unrelated reasons. That state used to leave exactly ONE trace: a single mail at the moment of the drop. Measured 2026-08-20: 19 dead-lettered, of which 12 had a COMPLETE review already on disk (one an auto-merge) discarded by the review-pr handoff bug that mpr_salvage_completed_run now fixes in run-pr — but a dead-lettered entry is never re-picked, so it can never reach the fixed path on its own. Default lists them with per-PR recoverability; --json for machines; --recover <owner/repo#N|all-recoverable> clears the flag so the queue re-picks them on the NORMAL run-pr path. Recovery NEVER merges, publishes or re-runs anything itself — every downstream gate still applies. --dry-run previews. See docs/dead-letters.md."
+script = "commands/dead-letters.sh"
+
+[[commands]]
+name = "denied-prs"
+description = "See the per-PR denylist (denied-prs.txt) and why each entry is there (ga-nosd7s). A denied PR is filtered out of queued_prs() before it ever enters the sweep -- a DIFFERENT mechanism from the dead-letter queue: no attempt, no failure, no dead-letter, and this command never touches that machinery. The skip used to be a bare `continue` with zero trace. Every current entry already carries a human-written reason as a comment directly above its line, so this parses that out rather than requiring a new format -- it works on the file as it is today. Read-only: cannot add, remove, or change an entry. --json for machines. See docs/denied-prs.md."
+script = "commands/denied-prs.sh"
+
+[[commands]]
+name = "issue-xref"
+description = "Maintainer issue cross-reference (epic gm-tkpor): for a PR that doesn't link the open issue(s) it fixes/relates to, add a maintainer-attributed, REFERENCE-ONLY 'Related to #N' block to the PR description FOR the contributor — never closing, never closing keywords. Two-stage matcher (digest match over open issues -> mandatory per-candidate deep-confirm on Opus), both-direction idempotency, one eval bead per evaluated pair. Scope: GC_MPR_ISSUE_XREF_REPOS (default gastownhall/gascity). --write (default) | --shadow (beads only) | --dry-run (preview). Also runs automatically as a per-PR step inside run-pr. See docs/issue-xref.md."
+script = "commands/issue-xref.sh"
+
+[[commands]]
+name = "reap-lint-cache"
+description = "Safe first-cut disk reaper for .gc/maintainer-pr-review (gm-0uok4q): removes golangci-lint-cache directories, pure regenerable build cache with no evidentiary value, wherever they sit under the tree. Measured 2026-09-19: 169 of them, 15G of the tree's 27G (~55%). Deliberately does NOT cross-reference open hold beads or run-dir retention — it only ever removes a cache dir NESTED inside a run dir, never the run dir itself, runs/latest, or a fix-executor-commit.bundle, so none of the general reaper's hold-evidence or unlanded-commit hazards apply. Unrelated to mpr_timeout_reap (gm-7fad27) or mpr_reap_run_lock_orphans (gm-uapvs), which reclaim live process/lock resources, not disk. Defaults to a dry run (report only); --execute deletes. --root overrides the default (GC_CITY_ROOT/.gc/maintainer-pr-review); --json for machines. Never run with --execute against the real tree by pack-author itself — mayor/operator only, mirroring the standing never-self-merge rule."
+script = "commands/reap-lint-cache.sh"
+
+[[commands]]
+name = "retention-report"
+description = "Read-only run-dir retention report for .gc/maintainer-pr-review (gm-lrj42p, general follow-up to the lint-cache-only gm-0uok4q): for each PR dir, reports which run dirs would be safe to reclaim under a newest-N-per-PR policy (--keep-n, default 3), while pinning (never reporting as reclaimable) any run dir matched by an open mpr-human-hold bead — cross-referenced via both the bead's structured mpr.run_dir metadata and a text-scrape regex fallback over the whole bead (title/description/notes/metadata alike, JSON-escaped \\n/\\t/\\r unescaped first so a path adjacent to a literal backslash-n isn't corrupted), so a hold whose signature merely mentions a path is still caught — any run dir containing a fix-executor-commit.bundle (unlanded/recoverable fixup commit, no live network check needed), or the actual resolved target of runs/latest (via readlink -f, independent of --keep-n — the symlink target survives even at --keep-n 0). Measured against the real tree 2026-09-20: 1621 PR dirs, 4786 run dirs, pinned hold=82 bundle=107 latest=1600, kept (newest 3 per PR)=2782, reclaimable=1991 run dirs / 7.9G — a different slice of the tree than reap-lint-cache's 15G lint-cache figure (nested cache dirs inside run dirs, some of which sit inside these same reclaimable dirs), not additive with it. Deliberately ships with NO --execute at all, unlike reap-lint-cache: a whole run dir is a materially higher-risk deletion target (evidentiary hold content, a possibly-unrecovered fixup bundle) than a regenerable lint cache, so this cut is report-only evidence for a future, separately-scrutinized reaper bead, per the twice-validated report-before-reaping pattern (gm-0uok4q, gm-xeux45). --root overrides the default (GC_CITY_ROOT/.gc/maintainer-pr-review); --json for machines; --keep-n sets the per-PR retention count."
+script = "commands/retention-report.sh"
+

@@ -1,0 +1,13 @@
+{
+  "labels_enabled": false,
+  "queue_label": "",
+  "reviewing_label": "",
+  "blocked_on_rebase_label": "",
+  "merge_queued_label": "",
+  "ready_to_merge_label": "",
+  "auto_merge_enabled": true,
+  "merge_method": "squash",
+  "human_merge_stopgap": false,
+  "is_maintained_repo": true,
+  "repo": "test-owner/test-repo"
+}

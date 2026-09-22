@@ -1,0 +1,22 @@
+{
+  "number": 9999,
+  "title": "fixture PR for tests",
+  "url": "https://github.com/test-owner/test-repo/pull/9999",
+  "author": {"login": "fake-contributor"},
+  "body": "test fixture",
+  "baseRefName": "main",
+  "headRefName": "test-branch",
+  "changedFiles": 1,
+  "additions": 1,
+  "deletions": 0,
+  "files": [{"path": "x.txt"}],
+  "labels": [],
+  "reviewDecision": null,
+  "mergeable": "MERGEABLE",
+  "state": "OPEN",
+  "isDraft": false,
+  "createdAt": "2026-05-16T00:00:00Z",
+  "closedAt": null,
+  "mergedAt": null,
+  "statusCheckRollup": []
+}

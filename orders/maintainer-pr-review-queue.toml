@@ -1,0 +1,26 @@
+[order]
+description = "Run maintainer PR review for non-bot, non-denied PR authors on maintained repos; MAINTAINER_PR_REVIEW_DENY = comma-separated GitHub logins to opt out (default: 'Octocat'); see order-review-queue.py for scope (gm-y06y6i0)"
+trigger = "cooldown"
+interval = "30m"
+# GC_MPR_OWN_AUTHORS (gm-8pbn9s): comma-separated GitHub logins the pipeline
+# treats as "ours" for deploy-gate holds -- our rig builders'/pipeline's own
+# push identity, quad341, plus any bot logins it pushes as later (extend the
+# CSV, don't replace it). Must be set on BOTH check and exec: --check also
+# calls into deploy_gate_cleared() via _pr_due_for_review's re-entry path.
+# Prefixed here rather than in a shared config file because it's a plain
+# operator-set value, not a code-embedded rule -- subprocess env inheritance
+# (run-pr.sh, order-review-queue.py's subprocess calls all use env=None)
+# already keeps the bash and Python sides in sync from this one place.
+check = "GC_MPR_OWN_AUTHORS=quad341 python3 $PACK_DIR/scripts/order-review-queue.py --check"
+# Issue cross-reference rollout (gm-tkpor.7). The queue ships in `shadow`: it
+# deep-confirms candidates and records eval beads (label mpr-issue-ref, parent
+# gm-tkpor) but does NOT post "Related to #N" blocks to contributor PRs
+# unattended. This env prefix is the authoritative knob for the autonomous queue
+# (orders run under `sh -c`, so it takes effect and overrides the script's own
+# fallback default). Once the eval beads show the matcher is clean, flip this one
+# token `shadow` -> `write` to let the queue cross-reference PRs live.
+exec = "GC_MPR_OWN_AUTHORS=quad341 GC_MPR_ISSUE_XREF_MODE=shadow python3 $PACK_DIR/scripts/order-review-queue.py"
+# 2026-09-08 mayor mitigation (gm-wim28o): a fix-merge run (ensemble + 30m executor + gates + pre-push hook) does not fit
+# 45m; the supervisor killed run-pr mid-push 16x in 7 days and the killed queue never records the attempt, so the PR
+# re-runs every tick. 120m fits the measured phases. Revert to 45m once the pack records attempts before launch.
+timeout = "120m"

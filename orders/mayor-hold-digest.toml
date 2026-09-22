@@ -1,0 +1,34 @@
+# Weekly digest of mayor's own hold rulings, mailed to mayor for the operator (gm-n5tp9p piece 3).
+#
+# Operator, 2026-09-01, on the mayor-hold-rubric (docs/mayor-hold-rubric.md)
+# that lets mayor rule on a narrow class of holds alone instead of relaying
+# every one to the operator: "Every mayor ruling gets a PR comment naming the
+# disposition and a closed triage bead with work record. Weekly digest mail
+# to operator listing rulings (auditability; trust ladder)." This order is
+# that digest -- the accountability half of the trade that piece 3 makes.
+#
+# 168h (7 days) because that is literally what "weekly" means here, and
+# because the digest itself computes its own window (MPR_HOLD_DIGEST_DAYS,
+# default 7) -- this cooldown just has to be no longer than that window so
+# nothing falls between two runs uncounted. Spelled out in hours, not "7d":
+# every other order in this pack (obe-hold-sweep.toml, stale-pr-triage.toml,
+# maintainer-pr-review-queue.toml) uses only h/m units, and there's no
+# confirmed "d" unit in the order engine's interval parser -- not worth
+# risking a load-time failure on a novel unit for a purely cosmetic win.
+#
+# Excludes scripts/obe-hold-sweep.py's own automated OBE closes (see that
+# script's module docstring and docs/mayor-hold-rubric.md's "Weekly digest"
+# section) -- those are PR-resolved-itself housekeeping, not a mayor
+# judgment call, and mixing the two would bury the rulings this digest
+# exists to surface.
+#
+# QUIET ON AN EMPTY WEEK. No mail at all when nothing non-OBE closed in the
+# window (mirrors scripts/stale-triage-report.py's own zero-delta silence) --
+# a standing weekly mail nobody reads because it's usually empty is worse
+# than no mail.
+[order]
+description = "Mail mayor a weekly digest of mpr-hold-triage beads mayor ruled on (closed, non-OBE) in the last 7 days; silent on an empty week (gm-n5tp9p)"
+trigger = "cooldown"
+interval = "168h"
+exec = "python3 $PACK_DIR/scripts/mayor-hold-digest.py"
+timeout = "10m"

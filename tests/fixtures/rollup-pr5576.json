@@ -1,0 +1,348 @@
+{
+  "statusCheckRollup": [
+    {
+      "name": "add-triage-label",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Runner policy",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Runner policy",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Runner policy",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Runner policy",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "request-docs-review",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Runner policy",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Detect changes",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Analyze (actions)",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Go module vulnerabilities",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Mac regression / gate",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "review-formulas routing",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Analyze (go)",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Analyze (javascript-typescript)",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Analyze (python)",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Mac / quality (lint, fmt, vet, docs)",
+      "conclusion": "SKIPPED"
+    },
+    {
+      "name": "Integration / review-formulas (${{ matrix.label }})",
+      "conclusion": "SKIPPED"
+    },
+    {
+      "name": "Preflight / static checks",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Preflight / unit cover (noncmdgc)",
+      "conclusion": "SKIPPED"
+    },
+    {
+      "name": "Mac / make test",
+      "conclusion": "SKIPPED"
+    },
+    {
+      "name": "Integration / review-formulas",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Preflight / unit cover (cmd/gc ${{ matrix.shard }} of 6)",
+      "conclusion": "SKIPPED"
+    },
+    {
+      "name": "Mac / cmd-gc process / shard ${{ matrix.shard }} of 12",
+      "conclusion": "SKIPPED"
+    },
+    {
+      "name": "Mac / acceptance (Tier A)",
+      "conclusion": "SKIPPED"
+    },
+    {
+      "name": "Preflight / acceptance A",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Mac / test-cover",
+      "conclusion": "SKIPPED"
+    },
+    {
+      "name": "Contract / bd CLI (minimum supported)",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Mac / integration packages / ${{ matrix.shard_name }}",
+      "conclusion": "SKIPPED"
+    },
+    {
+      "name": "Preflight / generated artifacts",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Mac / integration (bdstore)",
+      "conclusion": "SKIPPED"
+    },
+    {
+      "name": "Release config",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Mac / integration rest / ${{ matrix.shard_name }}",
+      "conclusion": "SKIPPED"
+    },
+    {
+      "name": "Dashboard SPA",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Mac / integration (review-formulas)",
+      "conclusion": "SKIPPED"
+    },
+    {
+      "name": "Contract / acceptance A (bd current)",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Contract radar (gc HEAD x bd main HEAD)",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Mac regression summary",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "cmd/gc process / shard 1 of 12",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "cmd/gc process / shard 2 of 12",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "cmd/gc process / shard 3 of 12",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "cmd/gc process / shard 4 of 12",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "cmd/gc process / shard 5 of 12",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "cmd/gc process / shard 6 of 12",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "cmd/gc process / shard 7 of 12",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "cmd/gc process / shard 8 of 12",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "cmd/gc process / shard 9 of 12",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "cmd/gc process / shard 10 of 12",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "cmd/gc process / shard 11 of 12",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "cmd/gc process / shard 12 of 12",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "cmd/gc product metrics testhook",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Credential provider / Windows process tree",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Integration / packages-core-1-of-4",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Integration / packages-core-2-of-4",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Integration / packages-core-3-of-4",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Integration / packages-core-4-of-4",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Integration / packages-cmd-gc-integration",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Integration / packages-runtime-tmux-1-of-6",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Integration / packages-runtime-tmux-2-of-6",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Integration / packages-runtime-tmux-3-of-6",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Integration / packages-runtime-tmux-4-of-6",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Integration / packages-runtime-tmux-5-of-6",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Integration / packages-runtime-tmux-6-of-6",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Integration / bdstore",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Integration / rest-smoke-1-of-2",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Integration / rest-smoke-2-of-2",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Integration / rest-full-${{ matrix.shard }}-of-16",
+      "conclusion": "SKIPPED"
+    },
+    {
+      "name": "Worker core (Claude)",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Worker core (Codex)",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Worker core (Gemini)",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Worker core phase 2 (Claude)",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Worker core phase 2 (Codex)",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Worker core phase 2 (Gemini)",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Pack compatibility gate",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "openclaw-bridge Node tests",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "MCP mail conformance",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Docker session",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "K8s session",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Check",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "CI / preflight",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "CI / integration",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Worker core summary",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "Worker core phase 2 summary",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "CI / required",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "[code]smith",
+      "conclusion": "SKIPPED"
+    },
+    {
+      "name": "CodeQL",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "release-gate/deploy-clearance",
+      "conclusion": "SUCCESS"
+    }
+  ]
+}

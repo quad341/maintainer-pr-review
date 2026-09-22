@@ -1,0 +1,68 @@
+{
+  "statusCheckRollup": [
+    {
+      "name": "Dispatch requested suite",
+      "conclusion": "SKIPPED"
+    },
+    {
+      "name": "Dispatch requested suite",
+      "conclusion": "SKIPPED"
+    },
+    {
+      "name": "Dispatch requested suite",
+      "conclusion": "SKIPPED"
+    },
+    {
+      "name": "Dispatch requested suite",
+      "conclusion": "SKIPPED"
+    },
+    {
+      "name": "Dispatch requested suite",
+      "conclusion": "SKIPPED"
+    },
+    {
+      "name": "Dispatch requested suite",
+      "conclusion": "SKIPPED"
+    },
+    {
+      "name": "remove-triage-label",
+      "conclusion": "SKIPPED"
+    },
+    {
+      "name": "remove-triage-label",
+      "conclusion": "SKIPPED"
+    },
+    {
+      "name": "remove-label",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "remove-triage-label",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "remove-triage-label",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "remove-triage-label",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "remove-triage-label",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "request-docs-review",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "request-docs-review",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "name": "[code]smith",
+      "conclusion": "SKIPPED"
+    }
+  ]
+}
